@@ -38,7 +38,7 @@ python -m vesuvius.ink_detection.stos.infer --checkpoint stos-distill-9um.pt \
 
 These are the commands of stos in villa (`vesuvius.ink_detection.stos`, tested at commit `eab5a553`, torch 2.12.1).
 The scoring and figure scripts in `stos_distill/` also need `surface_benchmark.py` from villa PR #2877.
-`scripts/infer_demo.sh` downloads the weights, checks them and runs a 256³ box of PHerc0139 from the public bucket.
+`scripts/infer_demo.sh` downloads the weights, checks them and runs a 256³ box of PHerc0139 from the public bucket (expected output: `ink probability (256, 256, 256) mean 0.360, 99th percentile 0.917, max 0.993`).
 
 ## Results
 
