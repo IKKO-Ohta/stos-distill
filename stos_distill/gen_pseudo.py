@@ -147,7 +147,7 @@ def segment_labels(rec: dict, cache: Path, args, rng: np.random.Generator) -> di
     xyz[~np.asarray(surf.valid, dtype=bool)] = np.nan
     scale = float(surf.scale[0])
     H, W = xyz.shape[:2]
-    if rec["pred"].startswith("/"):  # a map made locally (selfteach.py)
+    if rec["pred"].startswith("/"):  # a map made locally
         pred_path = Path(rec["pred"])
     else:
         pred_path = fetch(BUCKET + rec["pred"], cache / rec["scroll"] / rec["segment"] / Path(rec["pred"]).name)
@@ -165,10 +165,10 @@ def segment_labels(rec: dict, cache: Path, args, rng: np.random.Generator) -> di
         else:
             print(f"  {rec['segment']}: second teacher canvas {t2.shape} != {t.shape}, using the first only")
     Hc, Wc = t.shape
-    oy, ox = rec.get("canvas_offset") or (0, 0)  # a crop of the canvas (selfteach.py renders one crop per segment)
+    oy, ox = rec.get("canvas_offset") or (0, 0)  # a map covering only a crop of the canvas
     if rec.get("canvas_size"):
         Hc, Wc = rec["canvas_size"]
-    # published maps match round(H/scale) within 2 px; maps on published layer stacks of other scrolls (selfteach)
+    # published maps match round(H/scale) within 2 px; locally made maps
     # can differ by up to a grid cell when the stored scale is rounded (0500P2: 0.108, 0139: 0.0488)
     tol = max(2.0, 2.0 / scale) if rec["pred"].startswith("/") else 2
     if abs(Hc - round(H / scale)) > tol or abs(Wc - round(W / scale)) > tol:
@@ -307,7 +307,7 @@ def main() -> None:
     ap.add_argument("--cache-root", default="cache/vc", help="volume chunk cache used in the manifest")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--extra-catalog", type=Path, default=None,
-                    help="more segment records with local teacher maps (selfteach.py infer writes catalog.json)")
+                    help="more segment records with local teacher maps (json list in the catalog's record format)")
     args = ap.parse_args()
     import pyarrow as pa
     import pyarrow.parquet as pq

@@ -1,6 +1,6 @@
 """Score stos checkpoints on held-out pseudo-labels (teacher-confident ink / background) of unseen segments.
 
-Used for checkpoint and hyper-parameter selection, so that PHerc0841 is only ever used for the final report.
+Used to pick checkpoints (agreement with the teacher, not accuracy).
 Points are restricted to a few canvas tiles per segment so the model's windows are shared between points.
 """
 from __future__ import annotations
