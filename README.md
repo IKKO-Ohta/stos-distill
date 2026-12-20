@@ -1,6 +1,6 @@
 # stos-distill: stos fine-tuned for 9 µm scans
 
-**Weights:** [releases/v1.0.0](https://github.com/IKKO-Ohta/stos-distill/releases/tag/v1.0.0) (`stos-distill-9um.pt`,
+**Weights:** [releases/v1.0.0](https://github.com/IKKO-Ohta/stos-distill/releases/tag/v1.0.0) (`stos-distill-9um.pt`, 102 MB,
 CC BY-NC 4.0). sha256 in `weights.sha256`.
 
 stos, the team's 3D ink model, was trained on 2.4 µm scans and is close to chance on 8–9 µm scans. I fine-tuned it on
@@ -25,7 +25,7 @@ PHerc0139. PHerc0841 is optimistic because I chose on it.
 
 ```bash
 curl -L -o stos-distill-9um.pt https://github.com/IKKO-Ohta/stos-distill/releases/download/v1.0.0/stos-distill-9um.pt
-sha256sum -c weights.sha256
+sha256sum -c --ignore-missing weights.sha256
 
 # one segment (canvas-sized TIFF)
 python -m vesuvius.ink_detection.stos.infer --checkpoint stos-distill-9um.pt \
@@ -128,7 +128,7 @@ bash scripts/score_0139.sh $ROOT/runs/run0/checkpoint-10000.pt
 
 Everything is read from the public bucket. The segment list is fixed, so maps published later do not change the data.
 The pseudo-labels of the released weights are attached to the release (`pseudo_labels_v34w.tar`, points and labels
-only). `bench.sh` needs `surface_benchmark.py` from villa PR #2877.
+only, 21 MB, 410,074 scribbles). `bench.sh` needs `surface_benchmark.py` from villa PR #2877.
 
 ## Limitations
 
