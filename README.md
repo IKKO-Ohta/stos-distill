@@ -59,9 +59,8 @@ The scoring and figure scripts in `stos_distill/` also need `surface_benchmark.p
 | 20260220214732 (18,750) | 0.550 | 0.709–0.756 |
 | 20260221022814 (10,558) | 0.592 | 0.627–0.682 |
 
-The 2.4 µm band is −16..16 in steps of 4, about the same thickness as −4..4 at 9.4 µm. For scale, surface-based
-methods that read a fitted surface with a 2D reader are at 0.80–0.81 band max on the same benchmark, and reader-v3 on
-the published mesh at 0.867 (point).
+The 2.4 µm band is −16..16 in steps of 4, about the same thickness as −4..4 at 9.4 µm. For scale, reader-v3 read on
+the published mesh scores 0.867 on the same points (mean of the three segments).
 
 ### PHerc0139 (9.362 µm, 113 keV; 5 segments with human labels on that scan)
 
@@ -88,17 +87,16 @@ scored in the same run. A first attempt stopped while fetching a script, before 
 ## Figures
 
 Windows were picked from per-window AUCs before looking at the images. Two of them are places where this model is worse.
+Panels are titled in each image: CT or labels, released stos, this model, and reader-v3 where shown.
 
 | | |
 |---|---|
-| PHerc0841 214732 (window AUC 0.867 vs 0.501) | `figs/fig_0841_214732.png` |
-| PHerc0841 w00, worse (0.419 vs 0.759) | `figs/fig_0841_w00_worse.png` |
-| PHerc0139 w041 | `figs/fig_0139_w041.png` |
-| PHerc0139 w040, worse | `figs/fig_0139_w040.png` |
-| PHerc0211, outside the reserved region, with reader-v3 | `figs/fig_0211_20261028201525.png` |
-| PHerc0800, outside the reserved region, with reader-v3 | `figs/fig_0800_20251028222030.png` |
-
-![PHerc0841 w00, a window where this model is worse](figs/fig_0841_w00_worse.png)
+| PHerc0841 214732 (window AUC 0.867 vs 0.501) | PHerc0841 w00, worse (0.419 vs 0.759) |
+| ![PHerc0841 214732](figs/fig_0841_214732.png) | ![PHerc0841 w00, worse](figs/fig_0841_w00_worse.png) |
+| PHerc0139 w041 (not in training) | PHerc0139 w040, worse (not in training) |
+| ![PHerc0139 w041](figs/fig_0139_w041.png) | ![PHerc0139 w040, worse](figs/fig_0139_w040.png) |
+| PHerc0211 segment 20261028201525, z 7538–9311 of 19416 (volume 20250821151803): outside the reserved top third, not in training; reader-v3 for reference | PHerc0800 segment 20251028222030, z 10860–13189 of 24298 (volume 20250521135224): outside the reserved top third, not in training; reader-v3 for reference |
+| ![PHerc0211](figs/fig_0211_20261028201525.png) | ![PHerc0800](figs/fig_0800_20251028222030.png) |
 
 The maps are blobby and follow reader-v3's larger strokes. On PHerc0800 the model marks much more area than reader-v3.
 
@@ -134,9 +132,10 @@ only, 21 MB, 410,074 scribbles).
 
 ## Limitations
 
-- Far below 2D reading: 0.67 vs 0.867 (reader-v3, point) on PHerc0841, 0.55 vs about 0.81 (reader-v3) on PHerc1447.
-- Near chance on PHerc1447. I could not tell whether this is the 8.64 µm / 116 keV scan or the region: no unseen
-  scroll with that scan type has ink labels.
+- Far below 2D reading: 0.67 vs 0.867 for reader-v3 on the same PHerc0841 points; 0.55 vs 0.811 for reader-v3 on the
+  same PHerc1447 windings (inkbench's published value, a 2D AUC on the flattened segments, not my point set).
+- Near chance on PHerc1447, although most training segments come from the same 8.64 µm / 116 keV session (May 2025).
+  I do not know why.
 - Agreement with the teacher on the held-out segments (0.84–0.87) is not accuracy.
 - Before freezing, I had measured published 2D models on the same PHerc1447 windings, but not this model.
 
