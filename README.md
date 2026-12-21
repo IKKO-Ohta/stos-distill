@@ -1,14 +1,15 @@
-# stos-distill: stos fine-tuned for 9 µm scans
+# stos-distill: stos fine-tuned for native 9 µm scans
 
 **Weights:** [releases/v1.0.0](https://github.com/IKKO-Ohta/stos-distill/releases/tag/v1.0.0) (`stos-distill-9um.pt`, 102 MB,
 CC BY-NC 4.0). sha256 in `weights.sha256`.
 
-stos, the team's 3D ink model, was trained on 2.4 µm scans and is close to chance on 8–9 µm scans. I fine-tuned it on
+stos, the team's 3D ink model, was trained on 2.4 µm scans and is close to chance on native 8–9 µm scans. I fine-tuned it on
 pseudo-labels taken from the published reader-v3 and reader-v4 ink maps of 9 µm scans. No human ink labels were used
 for training. The checkpoint has the same format as the released `stos-25.57m-linear-fs4.pt`, so it runs with stos'
 own commands and anything else that loads stos.
 
-Surface benchmark AUC on human ink labels (9 µm scans, band max over −4..4 voxels along the normal):
+AUC on human ink labels, scored as in stos' surface benchmark (native 9 µm scans, band max over −4..4 voxels along the
+mesh normal):
 
 | scroll | how it was used | released stos | this model |
 |---|---|---|---|
@@ -46,7 +47,7 @@ The scoring and figure scripts in `stos_distill/` also need `surface_benchmark.p
 
 ### PHerc0841 (3 segments, 60,213 points)
 
-| model | 9.4 µm band max | 9.4 µm point | 2.4 µm band max |
+| model | 9.366 µm band max | 9.366 µm point | 2.403 µm band max |
 |---|---|---|---|
 | released stos | 0.546 | 0.551 | 0.610 |
 | this model (released weights, seed 0) | 0.672 | 0.669 | 0.662 |
@@ -61,7 +62,7 @@ The scoring and figure scripts in `stos_distill/` also need `surface_benchmark.p
 | 20260220214732 (18,750) | 0.550 | 0.709–0.756 |
 | 20260221022814 (10,558) | 0.592 | 0.627–0.682 |
 
-The 2.4 µm band is −16..16 in steps of 4, about the same thickness as −4..4 at 9.4 µm. For scale, reader-v3 read on
+The 2.403 µm band is −16..16 in steps of 4, about the same thickness as −4..4 at 9.366 µm. For scale, reader-v3 read on
 the published mesh scores 0.867 on the same points (mean of the three segments).
 
 ### PHerc0139 (9.362 µm, 113 keV; 5 segments with human labels on that scan)
@@ -108,12 +109,12 @@ Windows were picked from per-window AUCs before looking at the images. Two of th
 
 ![PHerc0211 segment 20261028201525](figs/fig_0211_20261028201525.png)
 
-*PHerc0211 segment 20261028201525, z 7538–9311 of 19416 (volume 20250821151803): outside the reserved top third, not in
+*PHerc0211 segment 20261028201525, z 7538–9311 of 19416 (volume 20250821151803): outside the reserved region (the highest-z third), not in
 training. No human labels here; reader-v3 is shown for reference.*
 
 ![PHerc0800 segment 20251028222030](figs/fig_0800_20251028222030.png)
 
-*PHerc0800 segment 20251028222030, z 10860–13189 of 24298 (volume 20250521135224): outside the reserved top third, not
+*PHerc0800 segment 20251028222030, z 10860–13189 of 24298 (volume 20250521135224): outside the reserved region (the highest-z third), not
 in training. No human labels; reader-v3 for reference. The maps are blobby and follow reader-v3's larger strokes; here
 the model marks much more area than reader-v3.*
 
@@ -121,13 +122,14 @@ the model marks much more area than reader-v3.*
 
 - Teachers: the published reader-v3 (20261019111505) and reader-v4 (20261128161652) maps on 8–9 µm scans, averaged.
 - Pseudo-labels (`stos_distill/gen_pseudo.py`): each map pixel is mapped back to its 3D mesh point (checked by
-  cross-correlation with the published layer renders: within 0.02 px on all 40 segments). Per segment the map
+  cross-correlation with the published surface volumes: within 0.02 px on all 40 segments). Per segment the map
   is stretched (median → 0, 99.5th percentile → 1). Ink: stretched ≥ 0.55 and raw ≥ 0.55. Background: stretched ≤ 0 and
   raw < 0.5. Up to 8 tiles of 640 px per segment, at most 6000 points per class, written as stos scribbles at −2, 0, +2
-  voxels along the normal.
+  voxels along the mesh normal.
 - Data: 37 segments, 380,841 points, from PHerc0009B, PHerc0814, PHerc0343P, PHerc0343 and PHerc0306B. Three more
   segments are held out to pick the checkpoint. List: `data/training_segments.csv`; bounding boxes:
-  `data/stos_training_regions.csv`. PHerc0841 and the 13 scrolls of the 2027 prizes are not used at all.
+  `data/stos_training_regions.csv`. PHerc0841 and the 13 scrolls listed under the 2027 Grand Prize (whose highest-z
+  thirds are the reserved regions of the 3D Ink Detection Prize) are not used at all.
 - Fine-tuning from the released stos: 10,000 updates, batch 16 (8 × 2 parts), learning rate 1e-4 → 1e-5, warm-up 200,
   cool-down from 8,000. About 1 h on an RTX 3090 Ti. With batch 16 × 1 part and `--compile` it is 2.7× faster per update
   and lands in the same range.
@@ -149,9 +151,9 @@ only, 21 MB, 410,074 scribbles).
 
 ## Where it is weaker
 
-- Far below 2D reading: 0.67 vs 0.867 for reader-v3 on the same PHerc0841 points; 0.55 vs 0.811 for reader-v3 on the
+- Far below a 2D reader on the published mesh: 0.67 vs 0.867 for reader-v3 on the same PHerc0841 points; 0.55 vs 0.811 for reader-v3 on the
   same PHerc1447 windings (inkbench's published value, a 2D AUC on the flattened segments, not my point set).
-- Near chance on PHerc1447, although most training segments come from the same 8.64 µm / 116 keV session (May 2025).
+- Near chance on PHerc1447, although most training segments are 8.64 µm / 116 keV scans like PHerc1447.
   I do not know why.
 - Agreement with the teacher on the held-out segments (0.84–0.87) is not accuracy.
 - Before freezing, I had measured published 2D models on the same PHerc1447 windings, but not this model.
