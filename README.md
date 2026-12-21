@@ -170,7 +170,12 @@ only, 21 MB, 410,074 scribbles).
 - surface_benchmark, the scoring code: villa PR #2877.
 - Scans, meshes and human ink labels: Vesuvius Challenge open data.
 
-Related work: [incrop-3d-ink](https://github.com/Grudgeboy/incrop-3d-ink) and
+Related work: [stos-9um-3d-ink](https://github.com/andreBurnt/stos-9um-3d-ink) (Lift9) came out before this repo and
+has the same goal, a drop-in stos checkpoint for 9 µm scans. It learns from the 2.4 µm stos model on registered scans,
+lifted reader-v2 labels and human scribbles; this repo uses the reader-v3 and reader-v4 maps only. On the same 60,213
+PHerc0841 points its release model reports band max 0.582 (0.658 ± 0.015 here); on PHerc1447 the two are close and the
+point sets differ. I found it after releasing this repo.
+[incrop-3d-ink](https://github.com/Grudgeboy/incrop-3d-ink) and
 [vesuvius-3d-recto-stos](https://github.com/ericnyt/vesuvius-3d-recto-stos) (surface + 2D reader), RectoDINO-v2 (a 3D
 model on DINOVOL features).
 
