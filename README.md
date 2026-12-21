@@ -144,6 +144,8 @@ only, 21 MB, 410,074 scribbles).
 [stos](https://huggingface.co/scrollprize/stos) (the base model), reader-v3 / reader-v4 (the teachers),
 incrop-3d-ink and vesuvius-3d-recto-stos (surface + 2D reader), RectoDINO-v2 (a 3D model on DINOVOL features).
 
+Most of the code and experiments were run with an AI coding assistant; I reviewed the setup and the results.
+
 ## License
 
 Code: MIT. Weights and pseudo-labels: CC BY-NC 4.0, as derived from Vesuvius Challenge data. stos, reader-v3 and
