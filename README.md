@@ -21,6 +21,8 @@ PHerc0139. PHerc0841 is optimistic because I chose on it.
 
 ![PHerc0841 w00: human labels, reader-v3, released stos, this model](figs/fig_0841_w00_better.png)
 
+*PHerc0841 w00: human ink labels, reader-v3, released stos and this model on the same window.*
+
 ## Use
 
 ```bash
@@ -87,20 +89,35 @@ scored in the same run. A first attempt stopped while fetching a script, before 
 ## Figures
 
 Windows were picked from per-window AUCs before looking at the images. Two of them are places where this model is worse.
-Panels are titled in each image: CT or labels, released stos, this model, and reader-v3 where shown.
 
-| | |
-|---|---|
-| PHerc0841 214732 (window AUC 0.867 vs 0.501) | PHerc0841 w00, worse (0.419 vs 0.759) |
-| ![PHerc0841 214732](figs/fig_0841_214732.png) | ![PHerc0841 w00, worse](figs/fig_0841_w00_worse.png) |
-| PHerc0139 w041 (not in training) | PHerc0139 w040, worse (not in training) |
-| ![PHerc0139 w041](figs/fig_0139_w041.png) | ![PHerc0139 w040, worse](figs/fig_0139_w040.png) |
-| PHerc0211 segment 20261028201525, z 7538–9311 of 19416 (volume 20250821151803): outside the reserved top third, not in training; reader-v3 for reference | PHerc0800 segment 20251028222030, z 10860–13189 of 24298 (volume 20250521135224): outside the reserved top third, not in training; reader-v3 for reference |
-| ![PHerc0211](figs/fig_0211_20261028201525.png) | ![PHerc0800](figs/fig_0800_20251028222030.png) |
+![PHerc0841 segment 214732](figs/fig_0841_214732.png)
 
-The maps are blobby and follow reader-v3's larger strokes. On PHerc0800 the model marks much more area than reader-v3.
+*PHerc0841 segment 214732, window AUC 0.867 for this model against 0.501 for released stos.*
 
-## Training
+![PHerc0841 segment w00, a window where this model is worse](figs/fig_0841_w00_worse.png)
+
+*PHerc0841 segment w00, a window where this model is worse: 0.419 against 0.759.*
+
+![PHerc0139 w041](figs/fig_0139_w041.png)
+
+*PHerc0139 w041, not in training. Human ink labels in the second panel, grey where unlabelled.*
+
+![PHerc0139 w040, a window where this model is worse](figs/fig_0139_w040.png)
+
+*PHerc0139 w040, not in training, where this model is worse than released stos.*
+
+![PHerc0211 segment 20261028201525](figs/fig_0211_20261028201525.png)
+
+*PHerc0211 segment 20261028201525, z 7538–9311 of 19416 (volume 20250821151803): outside the reserved top third, not in
+training. No human labels here; reader-v3 is shown for reference.*
+
+![PHerc0800 segment 20251028222030](figs/fig_0800_20251028222030.png)
+
+*PHerc0800 segment 20251028222030, z 10860–13189 of 24298 (volume 20250521135224): outside the reserved top third, not
+in training. No human labels; reader-v3 for reference. The maps are blobby and follow reader-v3's larger strokes; here
+the model marks much more area than reader-v3.*
+
+## How it was made
 
 - Teachers: the published reader-v3 (20261019111505) and reader-v4 (20261128161652) maps on 8–9 µm scans, averaged.
 - Pseudo-labels (`stos_distill/gen_pseudo.py`): each map pixel is mapped back to its 3D mesh point (checked by
@@ -130,7 +147,7 @@ Everything is read from the public bucket. The segment list is fixed, so maps pu
 The pseudo-labels of the released weights are attached to the release (`pseudo_labels_v34w.tar`, points and labels
 only, 21 MB, 410,074 scribbles).
 
-## Limitations
+## Where it is weaker
 
 - Far below 2D reading: 0.67 vs 0.867 for reader-v3 on the same PHerc0841 points; 0.55 vs 0.811 for reader-v3 on the
   same PHerc1447 windings (inkbench's published value, a 2D AUC on the flattened segments, not my point set).
@@ -139,10 +156,21 @@ only, 21 MB, 410,074 scribbles).
 - Agreement with the teacher on the held-out segments (0.84–0.87) is not accuracy.
 - Before freezing, I had measured published 2D models on the same PHerc1447 windings, but not this model.
 
-## Related
+## Credits
 
-[stos](https://huggingface.co/scrollprize/stos) (the base model), reader-v3 / reader-v4 (the teachers),
-incrop-3d-ink and vesuvius-3d-recto-stos (surface + 2D reader), RectoDINO-v2 (a 3D model on DINOVOL features).
+- stos, the base model and its code: the Vesuvius Challenge team ([scrollprize/stos](https://huggingface.co/scrollprize/stos));
+  the code was added to [villa](https://github.com/ScrollPrize/villa) in PR #2872 by erdpx.
+- Reader V3 and Reader V4, the teachers: Domenico Russo ([reader-v3](https://github.com/DomRusso2/reader-v3),
+  [reader-v4](https://github.com/DomRusso2/reader-v4)). Their published prediction maps are the training signal.
+- PHerc1447 labels: YoussefMoNader
+  ([ink-8um-pherc1447-surfaces](https://huggingface.co/datasets/YoussefMoNader/ink-8um-pherc1447-surfaces), CC BY-NC 4.0),
+  used only for evaluation.
+- surface_benchmark, the scoring code: villa PR #2877.
+- Scans, meshes and human ink labels: Vesuvius Challenge open data.
+
+Related work: [incrop-3d-ink](https://github.com/Grudgeboy/incrop-3d-ink) and
+[vesuvius-3d-recto-stos](https://github.com/ericnyt/vesuvius-3d-recto-stos) (surface + 2D reader), RectoDINO-v2 (a 3D
+model on DINOVOL features).
 
 Most of the code and experiments were run with an AI coding assistant; I reviewed the setup and the results.
 
