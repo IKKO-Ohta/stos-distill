@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-The MIT License above covers the code in this repository only.
-
-The model weights (stos-distill-9um.pt) and the pseudo-labels (pseudo_labels_v34w.tar) attached to the releases are
-licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0,
-https://creativecommons.org/licenses/by-nc/4.0/), because they are derived from Vesuvius Challenge data, which is
-released under CC BY-NC 4.0.
